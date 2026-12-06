@@ -211,6 +211,7 @@ class Edit extends Component
 
         if (! empty($newEditorState)) {
             $story = Story::findOrFail($this->story_id);
+            $this->authorize('update', $story);
 
             $story->forceFill([
                 'title' => strip_tags(Purifier::clean($this->title)),
@@ -279,6 +280,7 @@ class Edit extends Component
     public function deleteFeaturedImage()
     {
         $story = Story::findOrFail($this->story_id);
+        $this->authorize('update', $story);
         $story->getMedia('featured-image')->first()->delete();
 
         $this->featuredImageMedia = null;
@@ -287,6 +289,7 @@ class Edit extends Component
     public function deleteAudioFile()
     {
         $story = Story::findOrFail($this->story_id);
+        $this->authorize('update', $story);
         $story->getMedia('story-audio')->first()->delete();
 
         $this->audioFileMedia = null;
@@ -294,7 +297,8 @@ class Edit extends Component
 
     public function removePoll($id)
     {
-        $poll = Poll::find($id);
+        $poll = Poll::findOrFail($id);
+        $this->authorize('update', Story::findOrFail($poll->story_id));
         $poll->delete();
 
         $this->addPoll = true;
